@@ -1,0 +1,12 @@
+﻿env/
+__pycache__/
+*.pyc
+.env
+media/
+private_media/
+staticfiles/
+*.sqlite3
+.coverage
+htmlcov/
+.env.template 
+.vscode

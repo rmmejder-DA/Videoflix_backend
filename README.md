@@ -28,7 +28,9 @@ Django REST API for the Videoflix frontend: user registration with email activat
 | `FRONTEND_URL` | Base URL used in activation and password reset links. |
 | `CORS_ALLOWED_ORIGINS` | Frontend origins allowed to send credentials. |
 | `DB_*`, `REDIS_*` | PostgreSQL and Redis connection. |
-| `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `EMAIL_USE_SSL`, `DEFAULT_FROM_EMAIL` | Outgoing email. |
+| `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `EMAIL_USE_SSL`, `DEFAULT_FROM_EMAIL` | Outgoing email. In Docker the backend service overrides these in `docker-compose.yml` to send to the local Mailpit SMTP server. |
+
+Local emails (activation, password reset) are caught by Mailpit. Open the inbox at http://localhost:8025.
 
 Auth cookies are `HttpOnly`, `SameSite=Lax`, and `Secure` when `DEBUG` is off.
 
