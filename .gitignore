@@ -10,3 +10,10 @@ staticfiles/
 htmlcov/
 .env.template 
 .vscode
+
+# Postman files (local only, not for version control)
+*.postman_collection.json
+*.postman_environment.json
+*.postman_globals.json
+postman/
+.postman
