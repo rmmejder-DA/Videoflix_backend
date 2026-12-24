@@ -213,6 +213,7 @@ AUTH_COOKIE_SAMESITE = "Lax"
 # https://github.com/adamchainz/django-cors-headers
 
 CORS_ALLOWED_ORIGINS = os.environ.get(
-    "CORS_ALLOWED_ORIGINS", default="http://127.0.0.1:5500,http://localhost:5500"
+    "CORS_ALLOWED_ORIGINS",
+    default="http://127.0.0.1:3000,http://localhost:3000,http://127.0.0.1:5500,http://localhost:5500",
 ).split(",")
 CORS_ALLOW_CREDENTIALS = True
