@@ -35,7 +35,33 @@ After installing, **open** Docker Desktop and wait until the bottom left shows *
 
    > 📁 You are now in the `Videoflix_backend` folder. Run all the following commands **inside this folder**.
 
-### 3️⃣ Create the settings (the `.env` file)
+### 3️⃣ Create and activate the Python environment (optional, for local development)
+
+If you want to work locally with Python (e.g., running tests, using Django shell outside Docker), create and activate the virtual environment:
+
+**Create the virtual environment (all platforms):**
+```powershell
+python -m venv env
+```
+
+**Activate it on Windows (PowerShell):**
+```powershell
+.\env\Scripts\Activate.ps1
+```
+
+**Activate it on macOS/Linux:**
+```bash
+source env/bin/activate
+```
+
+**Install dependencies (optional, only if you're using the environment locally):**
+```powershell
+pip install -r requirements.txt
+```
+
+> ℹ️ This step is **optional**. If you're only using Docker, you can skip it and go directly to step 4. Docker has all dependencies built in and you do NOT need a local Python environment to run the backend.
+
+### 4️⃣ Create the settings (the `.env` file)
 
 The `.env` file holds the project's **settings**, for example passwords.
 
@@ -53,7 +79,7 @@ The `.env` file holds the project's **settings**, for example passwords.
 
    > ✉️ Docker automatically switches email sending to the local test mailbox **Mailpit**. You don't need to change anything there.
 
-### 4️⃣ Start the backend
+### 5️⃣ Start the backend
 
 ```powershell
 docker compose up -d
@@ -75,7 +101,7 @@ To switch it off:
 docker compose down
 ```
 
-### 5️⃣ Important addresses
+### 6️⃣ Important addresses
 
 | 🔗 What | 📍 Address |
 | --- | --- |
@@ -86,14 +112,14 @@ docker compose down
 
 🔑 Admin login: username `admin`, password = `DJANGO_SUPERUSER_PASSWORD` from the `.env` file.
 
-### 6️⃣ Create a user
+### 7️⃣ Create a user
 
 1. In the frontend, click **Register** and enter an email and password.
 2. Find the activation email **in Mailpit** at http://localhost:8025. It is not sent to a real address.
 3. Click the activation link in the email.
 4. Log in in the frontend. ✅
 
-### 7️⃣ Upload videos
+### 8️⃣ Upload videos
 
 > 📌 Videos are **not** uploaded in the frontend, but in the admin area.
 
@@ -105,7 +131,7 @@ docker compose down
 
 > ℹ️ The message `404 /favicon.ico` in the browser console is harmless. Only a small icon is missing.
 
-### 8️⃣ Things to keep an eye on
+### 9️⃣ Things to keep an eye on
 
 | 👀 What | 💬 Why |
 | --- | --- |
@@ -117,7 +143,7 @@ docker compose down
 | 📜 **Finding errors** | The logs show what is happening: `docker compose logs -f backend` |
 | 📁 **Videos & data** | `private_media/` and `media/` stay on your computer and are not uploaded (`.gitignore`). |
 
-### 9️⃣ When something doesn't work
+### 🔟 When something doesn't work
 
 | ❌ Problem | ✅ Solution |
 | --- | --- |
