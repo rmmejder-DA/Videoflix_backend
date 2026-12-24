@@ -16,8 +16,11 @@
 | 🔀 **Git** | Fetches the project from GitHub onto your computer | [git-scm.com](https://git-scm.com/downloads) |
 | 🌐 **Browser** | For trying things out | – |
 | 💻 **Live Server** (optional) | Serves the frontend at `http://127.0.0.1:5500` | VS Code extension |
+| 🐍 **Python 3.12+** (optional) | Only for the local environment in step 3 | [python.org](https://www.python.org/downloads/) |
 
-> 💡 **You do NOT need to install Python, PostgreSQL, or ffmpeg.** They are already inside the box (Docker).
+> 💡 **For the Docker setup you do NOT need to install Python, PostgreSQL, Redis, or ffmpeg.** They are already inside the box (Docker).
+
+**Windows:** Docker Desktop needs the **WSL 2** backend (the default on current versions). If Docker asks for it, install WSL with `wsl --install` in an administrator PowerShell and restart the computer.
 
 After installing, **open** Docker Desktop and wait until the bottom left shows **"Engine running"**.
 
@@ -49,6 +52,12 @@ python -m venv env
 .\env\Scripts\Activate.ps1
 ```
 
+> ⚠️ If PowerShell reports that running scripts is disabled, allow local scripts once for your user and try again:
+> ```powershell
+> Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+> ```
+> Alternatively, use `.\env\Scripts\activate.bat` in `cmd`.
+
 **Activate it on macOS/Linux:**
 ```bash
 source env/bin/activate
@@ -60,10 +69,14 @@ pip install -r requirements.txt
 ```
 
 > ℹ️ This step is **optional**. If you're only using Docker, you can skip it and go directly to step 4. Docker has all dependencies built in and you do NOT need a local Python environment to run the backend.
+>
+> ℹ️ Installing the requirements locally does **not** start the server. The local `manage.py` commands would also need PostgreSQL and Redis running on your computer, which the Docker setup provides for you.
 
 ### 4️⃣ Create the settings (the `.env` file)
 
 The `.env` file holds the project's **settings**, for example passwords.
+
+> ❗ **This step is required.** `docker compose up` stops with `env file .env not found` if the `.env` file does not exist.
 
 1. Copy the template:
 
@@ -149,6 +162,11 @@ docker compose down
 | --- | --- |
 | `ERR_CONNECTION_REFUSED` | Docker is not running or the backend is not started. Run `docker compose up -d`. |
 | `could not translate host name "db"` | Old containers are on the wrong network. Run `docker compose down`, then `docker compose up -d`. |
+| `env file .env not found` | You skipped step 4. Run `Copy-Item .env.template .env` in the project folder. |
+| `exec ./backend.entrypoint.sh: no such file or directory` | Git converted the line endings to Windows style (CRLF). Run `git config core.autocrlf false`, delete the folder, and clone again. Alternatively, convert `backend.entrypoint.sh` to LF in your editor. |
+| `Cannot connect to the Docker daemon` / `error during connect` | Docker Desktop is not running. Start it and wait for "Engine running". |
+| `port is already allocated` (8000, 8025, or 5432) | Another program uses that port. Stop it or change the port mapping in `docker-compose.yml`. |
+| `running scripts is disabled on this system` | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once (see step 3). |
 | Login: "Account is not activated" | Open the activation email in Mailpit and click the link. |
 | Look at the logs | `docker compose logs -f backend` |
 
@@ -156,10 +174,40 @@ docker compose down
 
 ## 🧱 Stack
 
-- Python 3.12, Django, Django REST Framework, djangorestframework-simplejwt
+- Python 3.12 (Docker image `python:3.12-alpine`), Django, Django REST Framework, djangorestframework-simplejwt
 - PostgreSQL, Redis (cache and RQ job queue), django-rq
-- ffmpeg (HLS conversion and thumbnails)
+- ffmpeg (HLS conversion and thumbnails, installed in the backend image)
 - Docker Compose (db, redis, mailpit, backend, nginx web)
+
+### Python packages (`requirements.txt`)
+
+These are installed automatically inside Docker. They are only needed manually for the optional local environment (step 3).
+
+| Package | Version | Purpose |
+| --- | --- | --- |
+| Django | 6.1.4 | Web framework |
+| djangorestframework | 3.18.3 | REST API |
+| djangorestframework-simplejwt | 5.5.1 | JWT login with cookies, token blacklist |
+| PyJWT | 2.15.1 | JWT handling |
+| django-cors-headers | 4.9.0 | CORS for the frontend |
+| django-redis | 7.0.0 | Redis cache backend |
+| django-rq / rq | 4.2.0 / 3.1.0 | Background jobs (video conversion) |
+| redis | 8.2.0 | Redis client |
+| psycopg2-binary | 2.9.13 | PostgreSQL driver |
+| whitenoise | 6.12.0 | Static files |
+| gunicorn | 27.0.1 | WSGI server |
+| python-dotenv | 1.2.4 | Reads the `.env` file |
+| croniter, python-dateutil, tzdata, sqlparse, asgiref, click, coverage | see file | Dependencies and test coverage |
+
+### Docker services (`docker-compose.yml`)
+
+| Service | Image | Purpose |
+| --- | --- | --- |
+| `db` | `postgres:latest` | Database |
+| `redis` | `redis:latest` | Cache and job queue |
+| `mailpit` | `axllent/mailpit:latest` | Local test mailbox (SMTP on port 1025, web UI on 8025) |
+| `backend` | built from `backend.Dockerfile` | Django, RQ worker, gunicorn |
+| `web` | `nginx:latest` | Reverse proxy on port 8000 |
 
 ---
 
