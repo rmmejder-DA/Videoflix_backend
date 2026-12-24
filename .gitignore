@@ -8,7 +8,7 @@ staticfiles/
 *.sqlite3
 .coverage
 htmlcov/
-.env.template 
+
 .vscode
 
 # Postman files (local only, not for version control)

@@ -4,46 +4,64 @@
 
 ---
 
-## 🚀 Beginner's Guide
+## 🚀 Beginner's Guide (explained simply)
+
+> 🧒 Imagine the project is a **toy box**. Docker is the **box** that holds all the toys (database, server, mailbox …) already packed. You just unpack them and switch them on.
 
 ### 1️⃣ What you need
 
-| Tool | Purpose | Link |
+| Tool | What it does | Link |
 | --- | --- | --- |
-| 🐳 **Docker Desktop** | Starts all services (database, backend, Mailpit …) | [docker.com](https://www.docker.com/products/docker-desktop/) |
-| 🌐 **Browser** | To test the frontend | – |
+| 🐳 **Docker Desktop** | Unpacks all the toys and switches them on | [docker.com](https://www.docker.com/products/docker-desktop/) |
+| 🔀 **Git** | Fetches the project from GitHub onto your computer | [git-scm.com](https://git-scm.com/downloads) |
+| 🌐 **Browser** | For trying things out | – |
 | 💻 **Live Server** (optional) | Serves the frontend at `http://127.0.0.1:5500` | VS Code extension |
 
-> 💡 **You do not need to install Python, PostgreSQL, or ffmpeg.** Everything runs in Docker containers.
+> 💡 **You do NOT need to install Python, PostgreSQL, or ffmpeg.** They are already inside the box (Docker).
 
-After installing, start Docker Desktop and wait until the bottom left shows **"Engine running"**.
+After installing, **open** Docker Desktop and wait until the bottom left shows **"Engine running"**.
 
-### 2️⃣ Create the configuration
+### 2️⃣ Get the project (clone it)
 
-1. Open PowerShell in the `Videoflix_backend` folder.
-2. Copy the template:
+"Cloning" means making a **copy** of the project from GitHub onto your computer.
+
+1. Open PowerShell in the folder where the project should go.
+2. Copy the project and move into its folder:
+
+   ```powershell
+   git clone https://github.com/rmmejder-DA/Videoflix_backend.git
+   cd Videoflix_backend
+   ```
+
+   > 📁 You are now in the `Videoflix_backend` folder. Run all the following commands **inside this folder**.
+
+### 3️⃣ Create the settings (the `.env` file)
+
+The `.env` file holds the project's **settings**, for example passwords.
+
+1. Copy the template:
 
    ```powershell
    Copy-Item .env.template .env
    ```
 
-3. Open the `.env` file. The default values are enough for testing. Important:
+2. Open the `.env` file. The default values are enough for testing. The only important one is:
 
    | Variable | Meaning |
    | --- | --- |
    | `DJANGO_SUPERUSER_PASSWORD` | Password for the admin login (username `admin`) |
 
-   > ✉️ Docker automatically switches the email settings to the local test server **Mailpit**. You don't need to change anything there.
+   > ✉️ Docker automatically switches email sending to the local test mailbox **Mailpit**. You don't need to change anything there.
 
-### 3️⃣ Start the backend
+### 4️⃣ Start the backend
 
 ```powershell
 docker compose up -d
 ```
 
-> ⏳ The first start takes a few minutes because Docker downloads the images. Migrations, the admin user, and background jobs start automatically.
+> ⏳ The **first time** takes a few minutes because Docker downloads everything. After that, it runs on its own: database migrations, the admin account, and background jobs.
 
-Check the status:
+Check that everything is running:
 
 ```powershell
 docker compose ps
@@ -51,13 +69,13 @@ docker compose ps
 
 All services (`db`, `redis`, `mailpit`, `backend`, `web`) should show **running** or **healthy**.
 
-To stop:
+To switch it off:
 
 ```powershell
 docker compose down
 ```
 
-### 4️⃣ Important addresses
+### 5️⃣ Important addresses
 
 | 🔗 What | 📍 Address |
 | --- | --- |
@@ -68,35 +86,45 @@ docker compose down
 
 🔑 Admin login: username `admin`, password = `DJANGO_SUPERUSER_PASSWORD` from the `.env` file.
 
-### 5️⃣ Register a user
+### 6️⃣ Create a user
 
-1. In the frontend, go to **Register** and enter an email and password.
-2. Find the activation email **in Mailpit** at http://localhost:8025. It is not sent to your real mailbox as long as no real SMTP server is configured.
+1. In the frontend, click **Register** and enter an email and password.
+2. Find the activation email **in Mailpit** at http://localhost:8025. It is not sent to a real address.
 3. Click the activation link in the email.
 4. Log in in the frontend. ✅
 
-### 6️⃣ Upload videos
+### 7️⃣ Upload videos
 
-> 📌 Videos are **not** uploaded in the frontend. Use the admin area.
+> 📌 Videos are **not** uploaded in the frontend, but in the admin area.
 
 1. Open http://127.0.0.1:8000/admin/ and log in as `admin`.
 2. Choose **Videos** → **Add video**.
 3. Enter a title, a description, and the video file (e.g. `.mp4`), then save.
-4. Processing runs in the background: the video is converted to 480p, 720p, and 1080p, and a thumbnail is created. Check the progress at http://127.0.0.1:8000/django-rq/
-5. When the job is finished, the video appears in the frontend. Until then, the list shows *"Oops... there are no videos !"*.
+4. In the background, the video is converted to 480p, 720p, and 1080p, and a thumbnail is created. See the progress at http://127.0.0.1:8000/django-rq/
+5. When the job is done, the video appears in the frontend. Until then, it shows *"Oops... there are no videos !"*.
 
-> ℹ️ The message `404 /favicon.ico` in the browser console is harmless. Only an icon is missing.
+> ℹ️ The message `404 /favicon.ico` in the browser console is harmless. Only a small icon is missing.
 
-### 7️⃣ Troubleshooting
+### 8️⃣ Things to keep an eye on
+
+| 👀 What | 💬 Why |
+| --- | --- |
+| 🔒 **Never upload `.env` to GitHub** | It contains passwords and the `SECRET_KEY`. The file is already in `.gitignore`, so keep it that way! |
+| 🔑 **Change the passwords** | The defaults in `.env.template` are only for testing. Change them before any real use. |
+| 🐳 **Is Docker running?** | Nothing works without Docker Desktop. |
+| 🧹 **`docker compose down` is safe** | It keeps the database and videos. Only `docker compose down -v` deletes **everything**. |
+| 🔄 **Update the project** | `git pull` fetches the latest changes. Then run `docker compose up --build`. |
+| 📜 **Finding errors** | The logs show what is happening: `docker compose logs -f backend` |
+| 📁 **Videos & data** | `private_media/` and `media/` stay on your computer and are not uploaded (`.gitignore`). |
+
+### 9️⃣ When something doesn't work
 
 | ❌ Problem | ✅ Solution |
 | --- | --- |
 | `ERR_CONNECTION_REFUSED` | Docker is not running or the backend is not started. Run `docker compose up -d`. |
 | `could not translate host name "db"` | Old containers are on the wrong network. Run `docker compose down`, then `docker compose up -d`. |
 | Login: "Account is not activated" | Open the activation email in Mailpit and click the link. |
-| View logs | `docker compose logs -f backend` |
-
-> ⚠️ `docker compose down` keeps the database and videos. Only `docker compose down -v` deletes **everything**.
+| Look at the logs | `docker compose logs -f backend` |
 
 ---
 
