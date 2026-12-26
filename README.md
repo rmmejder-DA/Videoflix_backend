@@ -94,6 +94,8 @@ The `.env` file holds the project's **settings**, for example passwords.
 
 The backend sends the activation email (after registration) and the password reset email to the address the user enters. It does this through an SMTP mail account that **you** configure in your `.env`. The `.env.template` contains placeholders only. Without a working account, registration still works, but no email is sent.
 
+> 📖 For background on how Django sends email and which `EMAIL_*` settings exist, see the official guide: https://docs.djangoproject.com/en/5.2/topics/email/
+
 **Step 1: Choose a mail account.** Any account with SMTP access works, for example Gmail, Outlook, GMX, Web.de, or your own mail server. Your provider's help pages list the SMTP settings.
 
 **Step 2: Create a password for the app, if the provider requires one.** Gmail, for example, needs 2-step verification and an **App Password** (https://myaccount.google.com/apppasswords). A normal login password is rejected. Other providers may offer a similar "app password" or "SMTP password" setting.
@@ -143,7 +145,16 @@ If the log shows `certificate verify failed: self-signed certificate in certific
    ```
 
    Then export the root certificate of that scanner, e.g. Norton: `Get-ChildItem Cert:\LocalMachine\Root | Where-Object { $_.Subject -match "Norton" }`, or ask your IT department.
-2. Save it as PEM in the folder `certs\`, e.g. `certs\norton-root-ca.pem`.
+2. Save it as PEM in the folder `certs\` (the project folder is mounted into the container as `/app`, so this file is then available as `/app/certs/norton-root-ca.pem`). Run in PowerShell in the project folder:
+
+   ```powershell
+   New-Item -ItemType Directory -Force certs
+   $c = Get-ChildItem Cert:\LocalMachine\Root | Where-Object { $_.Subject -match "Norton" } | Select-Object -First 1
+   $b64 = [Convert]::ToBase64String($c.RawData, 'InsertLineBreaks')
+   "-----BEGIN CERTIFICATE-----`n$b64`n-----END CERTIFICATE-----" | Set-Content -Encoding ascii certs\norton-root-ca.pem
+   ```
+
+   If several Norton certificates are found, list them with `Get-ChildItem Cert:\LocalMachine\Root | Where-Object { $_.Subject -match "Norton" } | Format-List Subject, NotAfter` and pick the one whose name matches the issuer from step 1. The `certs\` folder is listed in `.gitignore`, so the certificate is not committed.
 3. Add this line to `.env`:
 
    ```
