@@ -90,6 +90,37 @@ The `.env` file holds the project's **settings**, for example passwords.
    | --- | --- |
    | `DJANGO_SUPERUSER_PASSWORD` | Password for the admin login (username `admin`) |
 
+### 4️⃣b Set up email sending (required for activation emails)
+
+The backend sends the activation email (after registration) and the password reset email to the address the user enters. It does this through an SMTP mail account that **you** configure in your `.env`. The `.env.template` contains placeholders only. Without a working account, registration still works, but no email is sent.
+
+**Step 1: Choose a mail account.** Any account with SMTP access works, for example Gmail, Outlook, GMX, Web.de, or your own mail server. Your provider's help pages list the SMTP settings.
+
+**Step 2: Create a password for the app, if the provider requires one.** Gmail, for example, needs 2-step verification and an **App Password** (https://myaccount.google.com/apppasswords). A normal login password is rejected. Other providers may offer a similar "app password" or "SMTP password" setting.
+
+**Step 3: Fill in the `EMAIL_*` values in your `.env`:**
+
+| Variable | Meaning | Example (Gmail) |
+| --- | --- | --- |
+| `EMAIL_BACKEND` | Leave as is | `django.core.mail.backends.smtp.EmailBackend` |
+| `EMAIL_HOST` | SMTP server of your provider | `smtp.gmail.com` |
+| `EMAIL_PORT` | SMTP port (587 for TLS, 465 for SSL) | `587` |
+| `EMAIL_HOST_USER` | Your login, usually the email address | `your_address@gmail.com` |
+| `EMAIL_HOST_PASSWORD` | Password or app password from step 2 | `your_app_password` |
+| `EMAIL_USE_TLS` | `True` for port 587, otherwise `False` | `True` |
+| `EMAIL_USE_SSL` | `True` for port 465, otherwise `False` | `False` |
+| `DEFAULT_FROM_EMAIL` | Sender address shown to users | `your_address@gmail.com` |
+
+Use only one of `EMAIL_USE_TLS` or `EMAIL_USE_SSL` set to `True`.
+
+Common SMTP servers: Gmail `smtp.gmail.com`, Outlook/Hotmail `smtp-mail.outlook.com`, GMX `mail.gmx.net`, Web.de `smtp.web.de`. Always check your provider's current documentation.
+
+**Step 4: Test it.** Register a user with a real address and check its inbox and spam folder.
+
+> 🔒 Never commit the app password. Keep it only in your local `.env`.
+
+> ℹ️ Changes to the email settings need a container restart: `docker compose up -d --force-recreate backend`.
+
 ### 5️⃣ Start the backend
 
 ```powershell
@@ -165,6 +196,7 @@ docker compose down
 | `port is already allocated` (8000 or 5432) | Another program uses that port. Stop it or change the port mapping in `docker-compose.yml`. |
 | `running scripts is disabled on this system` | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once (see step 3). |
 | Login: "Account is not activated" | Open the activation email in your inbox and click the link. |
+| No activation email arrives | Check the email settings in step 4️⃣b and the backend logs (`docker compose logs backend`). |
 | Look at the logs | `docker compose logs -f backend` |
 
 ---

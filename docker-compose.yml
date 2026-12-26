@@ -26,15 +26,12 @@ services:
       context: .
       dockerfile: backend.Dockerfile
     env_file: .env
-    environment:
-      SSL_CERT_FILE: /etc/ssl/certs/videoflix-ca.pem
     container_name: videoflix_backend
 
     volumes:
       - .:/app
       - videoflix_media:/app/media
       - videoflix_static:/app/staticfiles
-      - C:/Users/MejderMaxDA/videoflix-ca-bundle.pem:/etc/ssl/certs/videoflix-ca.pem:ro
     depends_on:
       db:
         condition: service_healthy
