@@ -4,16 +4,10 @@ __pycache__/
 .env
 media/
 private_media/
+certs/
 staticfiles/
 *.sqlite3
 .coverage
 htmlcov/
 
 .vscode
-
-# Postman files (local only, not for version control)
-*.postman_collection.json
-*.postman_environment.json
-*.postman_globals.json
-postman/
-.postman

@@ -119,7 +119,42 @@ Common SMTP servers: Gmail `smtp.gmail.com`, Outlook/Hotmail `smtp-mail.outlook.
 
 > 🔒 Never commit the app password. Keep it only in your local `.env`.
 
-> ℹ️ Changes to the email settings need a container restart: `docker compose up -d --force-recreate backend`.
+**Step 5: Send a direct test email (optional, without registration).** Start the stack first, then run:
+
+```powershell
+docker exec videoflix_backend python manage.py shell -c "from django.core.mail import send_mail; from django.conf import settings; print(send_mail('Videoflix Test', 'Test-Mail', settings.DEFAULT_FROM_EMAIL, ['your_address@gmail.com']))"
+```
+
+- Output `1`: the mail was accepted by the SMTP server. Check the inbox and spam folder.
+- A traceback: the end of the output shows the reason, e.g. `SMTPAuthenticationError 535` means the app password is wrong or missing.
+
+> ℹ️ Changes to the email settings need a container restart: `docker compose up -d --force-recreate backend`. A plain `docker compose restart` does **not** reload the `.env` file.
+
+> ℹ️ Emails are sent by the RQ worker in the background. Check its errors with `docker compose logs backend`. Failed jobs are not retried automatically: after fixing the settings, register a **new** test user.
+
+#### Certificate error behind an antivirus or proxy (`CERTIFICATE_VERIFY_FAILED`)
+
+If the log shows `certificate verify failed: self-signed certificate in certificate chain`, a program on your computer (e.g. Norton, Kaspersky, Avast, Bitdefender, or a company proxy) scans HTTPS traffic and replaces the certificate. The container does not trust that root certificate.
+
+1. Find out which scanner is active. With the backend running, this command prints the issuer name of the certificate that Gmail is presented with (e.g. `Norton Web/Mail Shield Root`). It only reads the certificate and does not change any code:
+
+   ```powershell
+   docker exec videoflix_backend python -c "import smtplib,ssl,re;s=smtplib.SMTP('smtp.gmail.com',587,timeout=10);s.ehlo();s.starttls(context=ssl._create_unverified_context());print(re.findall(rb'[\x20-\x7e]{4,}',s.sock.getpeercert(binary_form=True)))"
+   ```
+
+   Then export the root certificate of that scanner, e.g. Norton: `Get-ChildItem Cert:\LocalMachine\Root | Where-Object { $_.Subject -match "Norton" }`, or ask your IT department.
+2. Save it as PEM in the folder `certs\`, e.g. `certs\norton-root-ca.pem`.
+3. Add this line to `.env`:
+
+   ```
+   SSL_CERT_FILE=/app/certs/norton-root-ca.pem
+   ```
+
+4. Recreate the backend: `docker compose up -d --force-recreate backend`
+
+> 🔒 Do **not** turn off certificate checks in the code. Only trust the root certificate of your own security software.
+>
+> ℹ️ Remove `SSL_CERT_FILE` from `.env` when you use the project on a computer without this software.
 
 ### 5️⃣ Start the backend
 
@@ -196,7 +231,10 @@ docker compose down
 | `port is already allocated` (8000 or 5432) | Another program uses that port. Stop it or change the port mapping in `docker-compose.yml`. |
 | `running scripts is disabled on this system` | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once (see step 3). |
 | Login: "Account is not activated" | Open the activation email in your inbox and click the link. |
-| No activation email arrives | Check the email settings in step 4️⃣b and the backend logs (`docker compose logs backend`). |
+| No activation email arrives | Check the email settings in step 4️⃣b and the backend logs (`docker compose logs backend`). After fixing them, register a new user. |
+| `SSLCertVerificationError ... self-signed certificate in certificate chain` | Antivirus or proxy scans HTTPS. See "Certificate error behind an antivirus or proxy" in step 4️⃣b. |
+| `SMTPAuthenticationError 535` | Wrong login or missing app password. See step 4️⃣b, step 2. |
+| Video list shows HLS error, browser console `404` for `index.m3u8` | The video has no converted files. The original file is missing or conversion failed. Upload the video again in the admin area and check http://127.0.0.1:8000/django-rq/. |
 | Look at the logs | `docker compose logs -f backend` |
 
 ---
@@ -261,6 +299,7 @@ These are installed automatically inside Docker. They are only needed manually f
 | `CORS_ALLOWED_ORIGINS` | Frontend origins allowed to send credentials. |
 | `DB_*`, `REDIS_*` | PostgreSQL and Redis connection. |
 | `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `EMAIL_USE_SSL`, `DEFAULT_FROM_EMAIL` | Outgoing email via SMTP (e.g. Gmail with an app password). |
+| `SSL_CERT_FILE` | Optional. Path (inside the container) to a root certificate that is trusted for SMTP, e.g. `/app/certs/norton-root-ca.pem`. Only needed behind an antivirus or proxy that scans HTTPS. |
 
 🍪 Auth cookies are `HttpOnly`, `SameSite=Lax`, and also `Secure` when `DEBUG=False`.
 
