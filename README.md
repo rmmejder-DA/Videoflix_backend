@@ -90,8 +90,6 @@ The `.env` file holds the project's **settings**, for example passwords.
    | --- | --- |
    | `DJANGO_SUPERUSER_PASSWORD` | Password for the admin login (username `admin`) |
 
-   > ✉️ Docker automatically switches email sending to the local test mailbox **Mailpit**. You don't need to change anything there.
-
 ### 5️⃣ Start the backend
 
 ```powershell
@@ -106,7 +104,7 @@ Check that everything is running:
 docker compose ps
 ```
 
-All services (`db`, `redis`, `mailpit`, `backend`, `web`) should show **running** or **healthy**.
+All services (`db`, `redis`, `backend`, `web`) should show **running** or **healthy**.
 
 To switch it off:
 
@@ -120,7 +118,6 @@ docker compose down
 | --- | --- |
 | Backend API | http://127.0.0.1:8000/api/ |
 | Admin area (upload videos) | http://127.0.0.1:8000/admin/ |
-| Test mailbox (Mailpit) | http://localhost:8025 |
 | Job overview (video processing) | http://127.0.0.1:8000/django-rq/ |
 
 🔑 Admin login: username `admin`, password = `DJANGO_SUPERUSER_PASSWORD` from the `.env` file.
@@ -128,7 +125,7 @@ docker compose down
 ### 7️⃣ Create a user
 
 1. In the frontend, click **Register** and enter an email and password.
-2. Find the activation email **in Mailpit** at http://localhost:8025. It is not sent to a real address.
+2. Find the activation email in the inbox of the registered address. Check the spam folder too.
 3. Click the activation link in the email.
 4. Log in in the frontend. ✅
 
@@ -165,9 +162,9 @@ docker compose down
 | `env file .env not found` | You skipped step 4. Run `Copy-Item .env.template .env` in the project folder. |
 | `exec ./backend.entrypoint.sh: no such file or directory` | Git converted the line endings to Windows style (CRLF). Run `git config core.autocrlf false`, delete the folder, and clone again. Alternatively, convert `backend.entrypoint.sh` to LF in your editor. |
 | `Cannot connect to the Docker daemon` / `error during connect` | Docker Desktop is not running. Start it and wait for "Engine running". |
-| `port is already allocated` (8000, 8025, or 5432) | Another program uses that port. Stop it or change the port mapping in `docker-compose.yml`. |
+| `port is already allocated` (8000 or 5432) | Another program uses that port. Stop it or change the port mapping in `docker-compose.yml`. |
 | `running scripts is disabled on this system` | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once (see step 3). |
-| Login: "Account is not activated" | Open the activation email in Mailpit and click the link. |
+| Login: "Account is not activated" | Open the activation email in your inbox and click the link. |
 | Look at the logs | `docker compose logs -f backend` |
 
 ---
@@ -177,7 +174,7 @@ docker compose down
 - Python 3.12 (Docker image `python:3.12-alpine`), Django, Django REST Framework, djangorestframework-simplejwt
 - PostgreSQL, Redis (cache and RQ job queue), django-rq
 - ffmpeg (HLS conversion and thumbnails, installed in the backend image)
-- Docker Compose (db, redis, mailpit, backend, nginx web)
+- Docker Compose (db, redis, backend, nginx web)
 
 ### Python packages (`requirements.txt`)
 
@@ -205,7 +202,6 @@ These are installed automatically inside Docker. They are only needed manually f
 | --- | --- | --- |
 | `db` | `postgres:latest` | Database |
 | `redis` | `redis:latest` | Cache and job queue |
-| `mailpit` | `axllent/mailpit:latest` | Local test mailbox (SMTP on port 1025, web UI on 8025) |
 | `backend` | built from `backend.Dockerfile` | Django, RQ worker, gunicorn |
 | `web` | `nginx:latest` | Reverse proxy on port 8000 |
 
@@ -232,9 +228,7 @@ These are installed automatically inside Docker. They are only needed manually f
 | `FRONTEND_URL` | Base URL used in activation and password reset links. |
 | `CORS_ALLOWED_ORIGINS` | Frontend origins allowed to send credentials. |
 | `DB_*`, `REDIS_*` | PostgreSQL and Redis connection. |
-| `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `EMAIL_USE_SSL`, `DEFAULT_FROM_EMAIL` | Outgoing email. In Docker the backend service overrides these in `docker-compose.yml` to send to the local Mailpit SMTP server. |
-
-> ✉️ Local emails (activation, password reset) land in Mailpit: http://localhost:8025
+| `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `EMAIL_USE_SSL`, `DEFAULT_FROM_EMAIL` | Outgoing email via SMTP (e.g. Gmail with an app password). |
 
 🍪 Auth cookies are `HttpOnly`, `SameSite=Lax`, and also `Secure` when `DEBUG=False`.
 

@@ -171,19 +171,27 @@ PRIVATE_MEDIA_ROOT = BASE_DIR / "private_media"
 
 
 # Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
+import os
 
-EMAIL_BACKEND = os.environ.get(
-    "EMAIL_BACKEND", default="django.core.mail.backends.smtp.EmailBackend"
+MAILERS = {
+    "default": {
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {
+            "host": os.environ.get("EMAIL_HOST", "smtp.gmail.com"),
+            "port": int(os.environ.get("EMAIL_PORT", 587)),
+            "username": os.environ.get("EMAIL_HOST_USER", ""),
+            "password": os.environ.get("EMAIL_HOST_PASSWORD", ""),
+            "use_tls": os.environ.get("EMAIL_USE_TLS", "True").lower() == "true",
+            "use_ssl": os.environ.get("EMAIL_USE_SSL", "False").lower() == "true",
+            "timeout": 10,
+        },
+    },
+}
+
+DEFAULT_FROM_EMAIL = os.environ.get(
+    "DEFAULT_FROM_EMAIL",
+    "rmmejder@gmail.com"
 )
-EMAIL_HOST = os.environ.get("EMAIL_HOST", default="localhost")
-EMAIL_PORT = int(os.environ.get("EMAIL_PORT", default=25))
-EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", default="")
-EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", default="")
-EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", default="False").lower() == "true"
-EMAIL_USE_SSL = os.environ.get("EMAIL_USE_SSL", default="False").lower() == "true"
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", default="noreply@videoflix.local")
-
 
 # Django REST Framework and JWT authentication (tokens are stored in HttpOnly cookies)
 # https://www.django-rest-framework.org/api-guide/settings/

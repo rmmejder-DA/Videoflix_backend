@@ -21,38 +21,24 @@ services:
     volumes:
       - redis_data:/data
 
-  mailpit:
-    image: axllent/mailpit:latest
-    container_name: videoflix_mailpit
-    ports:
-      - "8025:8025"
-
   backend:
     build:
       context: .
       dockerfile: backend.Dockerfile
     env_file: .env
     environment:
-      EMAIL_BACKEND: django.core.mail.backends.smtp.EmailBackend
-      EMAIL_HOST: mailpit
-      EMAIL_PORT: 1025
-      EMAIL_HOST_USER: ""
-      EMAIL_HOST_PASSWORD: ""
-      EMAIL_USE_TLS: "False"
-      EMAIL_USE_SSL: "False"
-      DEFAULT_FROM_EMAIL: noreply@videoflix.local
+      SSL_CERT_FILE: /etc/ssl/certs/videoflix-ca.pem
     container_name: videoflix_backend
 
     volumes:
       - .:/app
       - videoflix_media:/app/media
       - videoflix_static:/app/staticfiles
+      - C:/Users/MejderMaxDA/videoflix-ca-bundle.pem:/etc/ssl/certs/videoflix-ca.pem:ro
     depends_on:
       db:
         condition: service_healthy
       redis:
-        condition: service_started
-      mailpit:
         condition: service_started
 
   web:
